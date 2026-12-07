@@ -39,7 +39,7 @@ def url_shortener():
     long_url = input('Enter the URL: ')
     url_shortener = initialize_url_shortener_class(long_url)
 
-  url_shortener.get_original_url()
+  url_shortener.print_url()
 
 
 url_shortener()
