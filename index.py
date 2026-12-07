@@ -35,10 +35,10 @@ def url_shortener():
   url_shortener = initialize_url_shortener_class(long_url)
 
   # validate URL
-  if not url_shortener.validate_url():
+  while not url_shortener.validate_url():
     long_url = input('Enter the URL: ')
+    url_shortener = initialize_url_shortener_class(long_url)
 
-  url_shortener = initialize_url_shortener_class(long_url)
   url_shortener.get_original_url()
 
 

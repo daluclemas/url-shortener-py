@@ -13,7 +13,15 @@ class URL_Shortener:
 
     try:
       parsed_url = urlparse(self.url)
-      return (parsed_url.scheme == "https" and bool(parsed_url.hostname)
+
+      if not parsed_url.hostname:
+        return False
+
+      parts = parsed_url.hostname.split(".")
+
+      #
+      return (parsed_url.scheme == "https" and all(parts) and len(parts) >= 2
+              and parts[-1].isalpha() and len(parts[-1]) >= 2
               and not any(char.isspace() for char in parsed_url))
     except:
       return False
