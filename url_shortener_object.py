@@ -43,6 +43,8 @@ class URL_Shortener:
       return None
 
 # Generate the unique id- (two functions, customize url or automatic)
+# Store the unique ID in the DB
+# Return the URL
 
   def customize_url(self, custom_url):
     # first enter custom code
@@ -63,10 +65,6 @@ class URL_Shortener:
     generated_code = self.helpers.generate_uniqueID(custom_url)
 
     return f'https://shortened.ly/{generated_code}'
-
-# Store the unique ID in the DB
-
-# Return the URL
 
 # Request the original URL when user visits the shortened url with the unique ID GET/ => Search the cache first for the ID. If found, it is a cache hit then return then redirect to the original url else, search the DB and store in cache and redirect the original url.
 
