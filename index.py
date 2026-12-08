@@ -1,4 +1,8 @@
 from url_shortener_object import URL_Shortener
+from questionary import select, Style
+
+custom_style = Style([("highlighted", "fg:#00ff00 underline"),
+                      ("pointer", "fg:#00ff00 bold")])
 
 
 def welcome_message():
@@ -39,7 +43,24 @@ def url_shortener():
     long_url = input('Enter the URL: ')
     url_shortener = initialize_url_shortener_class(long_url)
 
-  url_shortener.get_original_url()
+  url_shortener.print_url()
+  print(f'\nORIGINAL URL: {long_url}\n')
+
+  existing_url = url_shortener.return_existing_url_short_code(long_url)
+
+  if existing_url:
+    print(existing_url)
+    return
+
+  answer = select("How do you want to generate the url?",
+                  choices=["Automatically", "Custom"],
+                  pointer="👉",
+                  style=custom_style).ask()
+
+  if answer == "Custom":
+    print(url_shortener.customize_url(long_url))
+  else:
+    print(url_shortener.automatic_generated_url(long_url))
 
 
 url_shortener()
