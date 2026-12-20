@@ -1,8 +1,17 @@
 from url_shortener_object import URL_Shortener
 from questionary import select, Style
+from flask import Flask, redirect
+from threading import Thread
+import webbrowser
+
+app = Flask(__name__)
 
 custom_style = Style([("highlighted", "fg:#00ff00 underline"),
                       ("pointer", "fg:#00ff00 bold")])
+
+
+def start_server():
+  app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
 
 
 def welcome_message():
@@ -23,24 +32,35 @@ def welcome_message():
 
 
 # URL Shortener function
-
-
 def initialize_url_shortener_class(url):
   url_shortener = URL_Shortener(url)
   return url_shortener
 
 
+@app.route("/<short_code>")
+def redirect_to_original_url(short_code):
+  original_url = URL_Shortener.redirect_to_original_url(short_code)
+
+  if not original_url:
+    return "URL not found or expired", 404
+
+  response = redirect(original_url, code=302)
+  response.headers["Cache-Control"] = "no-store"
+
+  return response
+
+
 def url_shortener():
   welcome_message()
 
-  # Enter the url
   long_url = input('Enter the URL: ')
 
   url_shortener = initialize_url_shortener_class(long_url)
 
   # validate URL
   while not url_shortener.validate_url():
-    long_url = input('Enter the URL: ')
+    print("Invalid URL. Please try again.")
+    long_url = input('Enter the URL: ').strip()
     url_shortener = initialize_url_shortener_class(long_url)
 
   url_shortener.print_url()
@@ -57,10 +77,35 @@ def url_shortener():
                   pointer="👉",
                   style=custom_style).ask()
 
+  result = ''
+
   if answer == "Custom":
-    print(url_shortener.customize_url(long_url))
+    result = url_shortener.customize_url(long_url)
+  elif answer == "Automatically":
+    result = url_shortener.automatic_generated_url(long_url)
   else:
-    print(url_shortener.automatic_generated_url(long_url))
+    return
+
+  if result:
+    print(f"SHORT URL: {result}")
+
+    answer = select("Would you like to visit the shortened URL?",
+                    choices=["Yes", "No"],
+                    pointer="👉",
+                    style=custom_style).ask()
+
+    if answer == "Yes":
+      webbrowser.open(result)
 
 
-url_shortener()
+# CALL HERE
+
+if __name__ == "__main__":
+
+  server_thread = Thread(target=start_server, daemon=True)
+
+  server_thread.start()
+
+  url_shortener()
+
+  input("\nPress Enter to stop the server and exit...")
